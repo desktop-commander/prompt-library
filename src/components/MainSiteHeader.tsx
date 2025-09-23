@@ -36,60 +36,57 @@ export function MainSiteHeader() {
           {/* Logo */}
           <a href="https://desktopcommander.app" className="flex items-center flex-shrink-0">
             <img 
-              src="https://desktopcommander.app/optimized_images/logo.webp" 
+              src="/dc-logo-dark.png" 
               alt="DesktopCommander Logo" 
-              width="35" 
               height="35" 
-              className="mr-2"
+              className="h-8"
             />
-            <span className="text-white font-light text-sm sm:text-base">DesktopCommander</span>
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-4 lg:space-x-6 xl:space-x-8 flex-1 justify-center">
-            {/* Prompts Link */}
-            <a href="/" className="hover:text-blue-400 transition-colors font-light">
+          <nav className="hidden md:flex items-center space-x-8 flex-1 justify-center">
+            <a href="https://desktopcommander.app/#use-cases" className="text-white hover:text-gray-300 transition-colors text-base">
+              Use Cases
+            </a>
+
+            {/* Prompts Link - current page */}
+            <a href="/" className="text-white hover:text-gray-300 transition-colors text-base">
               Prompts
             </a>
 
-            <a href="https://desktopcommander.app#installation" className="hover:text-blue-400 transition-colors font-light">
-              Installation
-            </a>
-
-            <a href="https://desktopcommander.app#testimonials" className="hover:text-blue-400 transition-colors font-light">
-              Testimonials
+            <a href="https://desktopcommander.app/#community" className="text-white hover:text-gray-300 transition-colors text-base">
+              Community
             </a>
 
             {/* Resources Dropdown */}
             <div 
-              className="relative group"
+              className="relative"
               onMouseEnter={() => setActiveDropdown('resources')}
               onMouseLeave={() => setActiveDropdown(null)}
             >
-              <a 
-                href="#" 
-                className="flex items-center hover:text-blue-400 transition-colors font-light"
+              <button 
+                className="flex items-center text-white hover:text-gray-300 transition-colors text-base"
+                onClick={() => handleDropdownToggle('resources')}
               >
                 Resources
-                <ChevronDown className="ml-1 h-3 w-3 transition-transform group-hover:rotate-180" />
-              </a>
+                <ChevronDown className={`ml-1 h-4 w-4 transition-transform ${activeDropdown === 'resources' ? 'rotate-180' : ''}`} />
+              </button>
               <div 
-                className={`absolute top-full left-0 mt-1 bg-black rounded-md shadow-lg py-2 min-w-48 transition-all duration-300 ${
+                className={`absolute top-full left-0 mt-2 bg-gray-800 rounded-lg shadow-xl py-3 min-w-[160px] transition-all duration-200 ${
                   activeDropdown === 'resources' ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible translate-y-2'
                 }`}
               >
-                <a href="https://discord.gg/kQ27sNnZr7" target="_blank" rel="noopener" className="block px-4 py-2 hover:bg-white/10 transition-colors font-light">Join Discord</a>
-                <a href="https://github.com/wonderwhy-er/DesktopCommanderMCP" target="_blank" rel="noopener" className="block px-4 py-2 hover:bg-white/10 transition-colors font-light">GITHUB</a>
-                <a href="https://desktopcommander.app#media" className="block px-4 py-2 hover:bg-white/10 transition-colors font-light">Media</a>
-                <a href="https://desktopcommander.app#faq" className="block px-4 py-2 hover:bg-white/10 transition-colors font-light">FAQ</a>
+                <a href="https://desktopcommander.app/#blog" className="block px-4 py-3 text-left text-white hover:bg-gray-700 transition-colors text-base">
+                  Blog
+                </a>
+                <a href="https://desktopcommander.app/#faq" className="block px-4 py-3 text-left text-white hover:bg-gray-700 transition-colors text-base">
+                  FAQ
+                </a>
+                <a href="https://github.com/wonderwhy-er/DesktopCommanderMCP" target="_blank" rel="noopener" className="block px-4 py-3 text-left text-white hover:bg-gray-700 transition-colors text-base">
+                  GitHub
+                </a>
               </div>
             </div>
-
-            {/* Sponsor Link */}
-            <a href="https://desktopcommander.app#sponsors" className="flex items-center hover:text-blue-400 transition-colors font-light">
-              <Heart className="mr-2 h-4 w-4" />
-              Sponsor
-            </a>
           </nav>
 
           {/* CTA Button and Mobile Menu */}
@@ -142,17 +139,17 @@ export function MainSiteHeader() {
               </a>
               
               <div className="border-t border-gray-700 pt-4">
-                <a href="/" className="block hover:text-blue-400 transition-colors font-light py-2">Prompts</a>
-                <a href="https://desktopcommander.app#installation" className="block hover:text-blue-400 transition-colors font-light py-2">Installation</a>
-                <a href="https://desktopcommander.app#testimonials" className="block hover:text-blue-400 transition-colors font-light py-2">Testimonials</a>
-                <a href="https://discord.gg/kQ27sNnZr7" target="_blank" rel="noopener" className="block hover:text-blue-400 transition-colors font-light py-2">Join Discord</a>
-                <a href="https://desktopcommander.app#sponsors" className="flex items-center hover:text-blue-400 transition-colors font-light py-2">
-                  <Heart className="mr-2 h-4 w-4" />
-                  Sponsor
-                </a>
-                <a href="https://github.com/wonderwhy-er/DesktopCommanderMCP" target="_blank" rel="noopener" className="block hover:text-blue-400 transition-colors font-light py-2">GITHUB</a>
-                <a href="https://desktopcommander.app#media" className="block hover:text-blue-400 transition-colors font-light py-2">Media</a>
-                <a href="https://desktopcommander.app#faq" className="block hover:text-blue-400 transition-colors font-light py-2">FAQ</a>
+                <a href="https://desktopcommander.app/#use-cases" className="block text-left hover:text-gray-300 transition-colors py-2">Use Cases</a>
+                <a href="/" className="block text-left hover:text-gray-300 transition-colors py-2">Prompts</a>
+                <a href="https://desktopcommander.app/#community" className="block text-left hover:text-gray-300 transition-colors py-2">Community</a>
+                
+                {/* Resources Section */}
+                <div className="border-t border-gray-700 mt-4 pt-4">
+                  <div className="text-gray-400 text-sm mb-2 px-2">Resources</div>
+                  <a href="https://desktopcommander.app/#blog" className="block text-left hover:text-gray-300 transition-colors py-2 pl-4">Blog</a>
+                  <a href="https://desktopcommander.app/#faq" className="block text-left hover:text-gray-300 transition-colors py-2 pl-4">FAQ</a>
+                  <a href="https://github.com/wonderwhy-er/DesktopCommanderMCP" target="_blank" rel="noopener" className="block text-left hover:text-gray-300 transition-colors py-2 pl-4">GitHub</a>
+                </div>
               </div>
             </div>
           </nav>

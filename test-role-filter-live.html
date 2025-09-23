@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Role Filter Tracking Test</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .event-log {
+            height: 400px;
+            overflow-y: auto;
+            background: #1e1e1e;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .test-controls {
+            display: grid;
+            gap: 10px;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn.secondary {
+            background: #6c757d;
+        }
+        .btn.success {
+            background: #28a745;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .role-selector {
+            margin: 10px 0;
+        }
+        .role-selector select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
+        h1, h2 {
+            margin-top: 0;
+        }
+        .timestamp {
+            color: #75715e;
+        }
+        .event-type {
+            color: #f92672;
+            font-weight: bold;
+        }
+        .property {
+            color: #a6e22e;
+        }
+        .value {
+            color: #66d9ef;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 Live Role Filter Tracking Test</h1>
+    <div class="container">
+        <div class="panel">
+            <h2>Test Controls</h2>
+            <div id="status" class="status info">
+                Ready to test role filter tracking...
+            </div>
+            
+            <div class="test-controls">
+                <div class="role-selector">
+                    <label for="roleSelect">Current Role Filter:</label>
+                    <select id="roleSelect">
+                        <option value="For all">For all</option>
+                        <option value="Developer">Developer</option>
+                        <option value="Data Analyst">Data Analyst</option>
+                        <option value="Content Creator">Content Creator</option>
+                        <option value="DevOps">DevOps</option>
+                        <option value="Marketing Manager">Marketing Manager</option>
+                    </select>
+                </div>
+                
+                <button class="btn" onclick="simulateRoleChange()">
+                    🔄 Change Role Filter
+                </button>
+                
+                <button class="btn" onclick="simulatePromptClick()">
+                    🖱️ Click Prompt (with current role)
+                </button>
+                
+                <button class="btn success" onclick="runFullTest()">
+                    🧪 Run Full Test Sequence
+                </button>
+                
+                <button class="btn secondary" onclick="clearLog()">
+                    🗑️ Clear Log
+                </button>
+                
+                <button class="btn secondary" onclick="openPostHogLive()">
+                    📊 Open PostHog Live Events
+                </button>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <h2>PostHog Event Log</h2>
+            <div id="eventLog" class="event-log">
+                <span class="timestamp">[Ready]</span> Waiting for events...\n
+            </div>
+        </div>
+    </div>
+
+    <!-- PostHog -->
+    <script>
+        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]);var n=t;if("undefined"!=typeof e)try{n=t[e]}catch(i){}return"function"==typeof n?n.bind(t):n}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+        
+        posthog.init('phc_o3XE6MCo4vR8cnlszJy7kpPSiYwS7vx52wgR2ucsm8O', {
+            api_host: 'https://eu.i.posthog.com',
+            debug: true
+        });
+    </script>
+
+    <script>
+        let eventLog = document.getElementById('eventLog');
+        let status = document.getElementById('status');
+        let roleSelect = document.getElementById('roleSelect');
+        
+        function updateStatus(message, type = 'info') {
+            status.className = `status ${type}`;
+            status.textContent = message;
+        }
+        
+        function logEvent(eventType, properties) {
+            const timestamp = new Date().toLocaleTimeString();
+            const propertyLines = Object.entries(properties)
+                .map(([key, value]) => `    <span class="property">${key}</span>: <span class="value">${JSON.stringify(value)}</span>`)
+                .join('\n');
+                
+            eventLog.innerHTML += `<span class="timestamp">[${timestamp}]</span> <span class="event-type">${eventType}</span>\n${propertyLines}\n\n`;
+            eventLog.scrollTop = eventLog.scrollHeight;
+        }
+        
+        function clearLog() {
+            eventLog.innerHTML = '<span class="timestamp">[Cleared]</span> Event log cleared...\n\n';
+        }
+        
+        function simulateRoleChange() {
+            const currentRole = roleSelect.value;
+            const newRole = roleSelect.options[(roleSelect.selectedIndex + 1) % roleSelect.options.length].value;
+            
+            updateStatus(`Changing role from ${currentRole} to ${newRole}`, 'info');
+            
+            const eventData = {
+                previous_roles: [currentRole],
+                new_roles: [newRole],
+                current_categories: [],
+                current_session_types: [],
+                search_term: null,
+                sort_by: 'popularity',
+                source_page: 'test-page',
+                test_mode: true
+            };
+            
+            posthog.capture('role_filter_changed', eventData);
+            logEvent('role_filter_changed', eventData);
+            
+            roleSelect.value = newRole;
+            updateStatus(`✅ Role changed to ${newRole}`, 'success');
+        }
+        
+        function simulatePromptClick() {
+            const currentRole = roleSelect.value;
+            
+            updateStatus(`Simulating prompt click with role: ${currentRole}`, 'info');
+            
+            const eventData = {
+                prompt_id: 'test-prompt-' + Math.floor(Math.random() * 100),
+                prompt_title: 'Organise my Downloads folder',
+                prompt_categories: ['Productivity'],
+                prompt_session_type: 'Instant output',
+                prompt_author: 'Desktop Commander',
+                target_roles: ['For all', 'Developer'],
+                current_role_filters: [currentRole],
+                current_category_filters: [],
+                current_session_type_filters: [],
+                search_term: null,
+                sort_by: 'popularity',
+                source_page: 'test-page',
+                test_mode: true
+            };
+            
+            posthog.capture('prompt_clicked', eventData);
+            logEvent('prompt_clicked', eventData);
+            
+            updateStatus(`✅ Prompt clicked with role: ${currentRole}`, 'success');
+        }
+        
+        function runFullTest() {
+            updateStatus('Running full test sequence...', 'info');
+            
+            setTimeout(() => {
+                roleSelect.value = 'Developer';
+                simulateRoleChange();
+                
+                setTimeout(() => {
+                    simulatePromptClick();
+                    
+                    setTimeout(() => {
+                        roleSelect.value = 'Data Analyst';
+                        simulateRoleChange();
+                        
+                        setTimeout(() => {
+                            simulatePromptClick();
+                            updateStatus('✅ Full test sequence completed!', 'success');
+                        }, 500);
+                    }, 500);
+                }, 500);
+            }, 100);
+        }
+        
+        function openPostHogLive() {
+            window.open('https://eu.i.posthog.com/project/14577/events', '_blank');
+        }
+        
+        // Initialize
+        updateStatus('PostHog initialized - Ready to test!', 'success');
+        logEvent('page_loaded', { test_page: true, timestamp: new Date().toISOString() });
+    </script>
+</body>
+</html>

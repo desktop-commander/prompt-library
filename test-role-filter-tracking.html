@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Role Filter Tracking Test - Desktop Commander</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 40px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+        .log {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-line;
+            margin-top: 10px;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Role Filter Tracking Test</h1>
+        <p>This page tests the new role filter tracking implementation for prompt clicks.</p>
+        
+        <div class="test-section">
+            <h2>Test Scenario</h2>
+            <p>Test that prompt clicks now include the current role filter context in PostHog events.</p>
+            
+            <div>
+                <button class="button" onclick="simulateRoleChange()">1. Change Role Filter</button>
+                <button class="button" onclick="simulatePromptClick()">2. Click Prompt</button>
+                <button class="button" onclick="clearLog()">Clear Log</button>
+            </div>
+            
+            <div id="logOutput" class="log">Ready to test role filter tracking...</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Expected Results</h2>
+            <ul>
+                <li><strong>role_filter_changed</strong> event should fire when role is changed</li>
+                <li><strong>prompt_clicked</strong> event should include <code>current_role_filter</code> or <code>current_role_filters</code> property</li>
+                <li>Events should contain proper role context for analysis</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- PostHog Initialization -->
+    <script>
+        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]);var n=t;if("undefined"!=typeof e)try{n=t[e]}catch(i){}return"function"==typeof n?n.bind(t):n}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+        
+        // Initialize PostHog with your project key
+        posthog.init('phc_o3XE6MCo4vR8cnlszJy7kpPSiYwS7vx52wgR2ucsm8O', {
+            api_host: 'https://eu.i.posthog.com'
+        });
+    </script>
+
+    <script>
+        let logOutput = document.getElementById('logOutput');
+        let currentRole = 'For all';
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : '';
+            logOutput.innerHTML += `[${timestamp}] ${message}\n`;
+            logOutput.scrollTop = logOutput.scrollHeight;
+        }
+        
+        function clearLog() {
+            logOutput.innerHTML = 'Log cleared...\n';
+        }
+        
+        function simulateRoleChange() {
+            const roles = ['For all', 'Developer', 'Data Analyst', 'Content Creator', 'DevOps'];
+            const newRole = roles[Math.floor(Math.random() * roles.length)];
+            
+            log(`🔄 Simulating role change: ${currentRole} → ${newRole}`, 'info');
+            
+            // Track role filter change (similar to your implementation)
+            posthog.capture('role_filter_changed', {
+                previous_role: currentRole,
+                new_role: newRole,
+                current_categories: [],
+                source_page: 'test-page',
+                timestamp: new Date().toISOString()
+            });
+            
+            currentRole = newRole;
+            log(`✅ role_filter_changed event sent with new_role: "${newRole}"`, 'success');
+        }
+        
+        function simulatePromptClick() {
+            log(`🖱️  Simulating prompt click with current role: ${currentRole}`, 'info');
+            
+            // Track prompt click with current role context (similar to your implementation)
+            posthog.capture('prompt_clicked', {
+                prompt_id: 'test-prompt-123',
+                prompt_title: 'Test Prompt for Role Filter Tracking',
+                prompt_categories: ['Development'],
+                prompt_session_type: 'Instant output',
+                prompt_author: 'Test Author',
+                target_roles: ['Developer', 'DevOps'],
+                // This is the key addition - current role context
+                current_role_filter: currentRole,
+                source_page: 'test-page',
+                timestamp: new Date().toISOString()
+            });
+            
+            log(`✅ prompt_clicked event sent with current_role_filter: "${currentRole}"`, 'success');
+            log(`📊 You can now query PostHog for prompts clicked with specific role filters!`, 'success');
+        }
+        
+        // Initial log
+        log('🎯 Role filter tracking test ready!', 'info');
+        log(`Current role: ${currentRole}`, 'info');
+    </script>
+</body>
+</html>
